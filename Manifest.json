@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10101b">
+<link rel="manifest" href="manifest.json">
+<title>RAYTOP - Connect Create Rise</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#000;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ position:fixed;top:0;width:100%;z-index:10;
+ display:flex;justify-content:space-between;
+ padding:16px;background:linear-gradient(#0009,transparent);
+}
+header h2{margin:0;color:#ff3155}
+.tabs{display:flex;gap:18px}
+.tabs span{font-weight:bold}
+.feed{
+ height:100dvh;overflow-y:scroll;
+ scroll-snap-type:y mandatory;
+}
+.video-card{
+ height:100dvh;width:100%;
+ position:relative;scroll-snap-align:start;
+ background:#151515;
+}
+.video-card video{
+ width:100%;height:100%;object-fit:cover;
+}
+.caption{
+ position:absolute;bottom:90px;left:15px;
+ right:85px;text-shadow:0 1px 4px black;
+}
+.actions{
+ position:absolute;right:12px;bottom:100px;
+ display:flex;flex-direction:column;
+ gap:22px;text-align:center;
+}
+.actions button{
+ background:none;border:0;color:white;
+ font-size:27px;cursor:pointer;
+}
+.actions small{font-size:12px}
+.bottom{
+ position:fixed;bottom:0;width:100%;
+ display:flex;justify-content:space-around;
+ background:#10101b;padding:13px 5px;
+ z-index:20;
+}
+.bottom button{
+ background:none;border:0;color:white;
+ font-size:13px;
+}
+.bottom strong{color:#ff3155}
+.upload{
+ position:fixed;inset:0;background:#10101b;
+ z-index:30;padding:25px;display:none;
+}
+.upload input,.upload textarea{
+ width:100%;padding:14px;margin:12px 0;
+ border-radius:9px;border:0;
+}
+.primary{
+ background:#ff3155;color:white;
+ border:0;padding:13px 22px;
+ border-radius:20px;font-weight:bold;
+}
+.close{float:right;font-size:25px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>RAYTOP</h2>
+<div class="tabs">
+<span>Following</span>
+<span>For You</span>
+</div>
+</header>
+
+<div class="feed" id="feed">
+
+<div class="video-card">
+<video
+src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+loop muted autoplay playsinline>
+</video>
+
+<div class="caption">
+<h3>@RayTopOfficial</h3>
+<p>Welcome to RAYTOP! Connect. Create. Rise. 🌍</p>
+</div>
+
+<div class="actions">
+<button onclick="like(this)">🤍<br><small>0</small></button>
+<button onclick="comment()">💬<br><small>Comment</small></button>
+<button onclick="share()">↗️<br><small>Share</small></button>
+<button onclick="follow(this)">➕<br><small>Follow</small></button>
+</div>
+</div>
+
+</div>
+
+<div class="upload" id="upload">
+<span class="close" onclick="closeUpload()">✖</span>
+<h2>Upload to RAYTOP</h2>
+<input type="file" id="videoFile" accept="video/*">
+<textarea id="description" placeholder="Write a caption..."></textarea>
+<button class="primary" onclick="publish()">Publish Video</button>
+</div>
+
+<div class="bottom">
+<button onclick="home()">🏠<br>Home</button>
+<button onclick="openUpload()">➕<br>Create</button>
+<button onclick="profile()">👤<br>Profile</button>
+<button onclick="alert('Messages coming soon!')">✉️<br>Inbox</button>
+</div>
+
+<script>
+
+function like(btn){
+ let count=btn.querySelector("small");
+ let liked=btn.dataset.liked==="yes";
+ let n=Number(count.textContent);
+ btn.dataset.liked=liked?"no":"yes";
+ btn.firstChild.textContent=liked?"🤍":"❤️";
+ count.textContent=liked?n-1:n+1;
+}
+
+function comment(){
+ let text=prompt("Write your comment:");
+ if(text && text.trim()){
+ alert("Comment added: "+text);
+ }
+}
+
+function share(){
+ if(navigator.share){
+ navigator.share({
+ title:"RAYTOP",
+ text:"Watch this video on RAYTOP!"
+ }).catch(()=>{});
+ }else{
+ alert("Share this RAYTOP video with your friends!");
+ }
+}
+
+function follow(btn){
+ let following=btn.dataset.following==="yes";
+ btn.dataset.following=following?"no":"yes";
+ btn.innerHTML=following?"➕<br><small>Follow</small>":"✓<br><small>Following</small>";
+}
+
+function openUpload(){
+ document.getElementById("upload").style.display="block";
+}
+
+function closeUpload(){
+ document.getElementById("upload").style.display="none";
+}
+
+function publish(){
+ let file=document.getElementById("videoFile").files[0];
+ let caption=document.getElementById("description").value;
+
+ if(!file){
+ alert("Please select a video first");
+ return;
+ }
+
+ if(!file.type.startsWith("video/")){
+ alert("Please select a video file");
+ return;
+ }
+
+ let url=URL.createObjectURL(file);
+ let card=document.createElement("div");
+ card.className="video-card";
+
+ let video=document.createElement("video");
+ video.src=url;
+ video.autoplay=true;
+ video.loop=true;
+ video.muted=true;
+ video.playsInline=true;
+
+ let text=document.createElement("div");
+ text.className="caption";
+ let name=document.createElement("h3");
+ name.textContent="@RayTopCreator";
+ let description=document.createElement("p");
+ description.textContent=caption;
+ text.append(name,description);
+
+ let actions=document.createElement("div");
+ actions.className="actions";
+ actions.innerHTML=`
+ <button onclick="like(this)">🤍<br><small>0</small></button>
+ <button onclick="comment()">💬<br><small>Comment</small></button>
+ <button onclick="share()">↗️<br><small>Share</small></button>
+ <button onclick="follow(this)">➕<br><small>Follow</small></button>
+ `;
+
+ card.append(video,text,actions);
+ document.getElementById("feed").prepend(card);
+ card.scrollIntoView();
+
+ document.getElementById("videoFile").value="";
+ document.getElementById("description").value="";
+ closeUpload();
+
+}
+
+function home(){
+ document.getElementById("feed").scrollTo({
+ top:0,behavior:"smooth"
+ });
+}
+
+function profile(){
+ alert("RAYTOP Creator Profile - Coming next!");
+}
+
+// Automatically pause videos outside the screen
+const observer=new IntersectionObserver(entries=>{
+ entries.forEach(entry=>{
+ const video=entry.target.querySelector("video");
+ if(!video)return;
+ if(entry.isIntersecting){
+ video.play().catch(()=>{});
+ }else{
+ video.pause();
+ }
+ });
+},{threshold:0.65});
+
+function watchVideos(){
+ document.querySelectorAll(".video-card").forEach(card=>{
+ observer.observe(card);
+ });
+}
+watchVideos();
+
+const feedObserver=new MutationObserver(watchVideos);
+feedObserver.observe(document.getElementById("feed"),{
+ childList:true
+});
+
+</script>
+</body>
+</html>
