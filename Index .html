@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RayTop - Connect & Create</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#10101b;color:white}
+header{background:#19192a;padding:20px;text-align:center}
+header h1{color:#ff3155;margin:0}
+nav{display:flex;justify-content:space-around;background:#202036;padding:15px}
+nav a{color:white;text-decoration:none}
+main{padding:20px;max-width:600px;margin:auto}
+.welcome{background:linear-gradient(120deg,#ff3155,#762cff);padding:25px;border-radius:16px}
+.post{background:#202036;padding:18px;border-radius:15px;margin-top:20px}
+button{background:#ff3155;color:white;border:0;padding:12px 20px;border-radius:20px;font-weight:bold}
+input{width:100%;padding:14px;border-radius:10px;border:0;margin:10px 0}
+</style>
+</head>
+<body>
+<header><h1>RAYTOP</h1><p>Connect. Create. Rise.</p></header>
+<nav>
+<a href="#">Home</a>
+<a href="#create">Create</a>
+<a href="#profile">Profile</a>
+</nav>
+<main>
+<div class="welcome">
+<h2>Welcome to RayTop!</h2>
+<p>Your world. Your creativity. Your audience.</p>
+<button onclick="document.getElementById('create').scrollIntoView()">Create a post</button>
+</div>
+<div class="post" id="create">
+<h2>Create your post</h2>
+<input id="username" placeholder="Your creator name">
+<input id="message" placeholder="What's on your mind?">
+<button onclick="postContent()">Publish</button>
+</div>
+<div id="feed"></div>
+<div class="post" id="profile">
+<h2>About RayTop</h2>
+<p>A new home for creators around the world.</p>
+</div>
+</main>
+<script>
+function postContent(){
+let name=document.getElementById('username').value.trim();
+let message=document.getElementById('message').value.trim();
+if(!name||!message){alert('Enter your name and post first');return;}
+let post=document.createElement('div');
+post.className='post';
+let title=document.createElement('h3');
+title.textContent=name;
+let content=document.createElement('p');
+content.textContent=message;
+post.append(title,content);
+document.getElementById('feed').prepend(post);
+document.getElementById('message').value='';
+}
+</script>
+</body>
+</html>
