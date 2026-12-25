@@ -1,101 +1,314 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090914">
 <title>RayTop - Connect & Create</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080810;color:white;font-family:Arial}
-header{height:55px;display:flex;align-items:center;
-justify-content:center;background:#11111d;position:fixed;
-top:0;width:100%;z-index:5}
-header b{font-size:25px;color:#ff3158}
-.feed{height:100vh;overflow-y:scroll;scroll-snap-type:y mandatory}
-.video{height:100vh;position:relative;scroll-snap-align:start;
-background:linear-gradient(160deg,#28213b,#090910);
-display:flex;align-items:center;justify-content:center}
-.video video{width:100%;height:100%;object-fit:cover}
-.caption{position:absolute;bottom:95px;left:15px;right:75px}
-.actions{position:absolute;right:12px;bottom:120px;
-display:flex;flex-direction:column;gap:25px;text-align:center}
-.actions button{background:none;border:0;color:white;font-size:27px}
-.actions small{display:block;font-size:12px}
-nav{position:fixed;bottom:0;background:#11111d;width:100%;
-display:flex;justify-content:space-around;padding:13px 0;z-index:10}
-nav button{background:none;border:0;color:white;font-size:13px}
+body{margin:0;background:#090914;color:white;font-family:Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+header{height:58px;background:#11111f;display:flex;align-items:center;
+justify-content:space-between;padding:0 16px;position:fixed;top:0;width:100%;z-index:10}
+.logo{font-size:25px;font-weight:900;color:#ff3158}
+.headerbtn{background:none;border:0;color:white;font-size:23px}
+.tabs{position:fixed;top:58px;width:100%;height:45px;background:#11111f;
+display:flex;justify-content:center;gap:35px;z-index:9}
+.tabs button{background:none;border:0;color:#aaa;font-weight:bold}
+.tabs button.active{color:white;border-bottom:3px solid #ff3158}
+main{padding-top:103px;padding-bottom:75px}
+.page{display:none}
+.page.active{display:block}
+.feed{height:calc(100dvh - 178px);overflow-y:auto;scroll-snap-type:y mandatory}
+.post{height:calc(100dvh - 178px);min-height:450px;position:relative;
+scroll-snap-align:start;overflow:hidden;background:linear-gradient(145deg,#30234b,#101020,#501d39)}
+.post video{width:100%;height:100%;object-fit:cover}
+.art{position:absolute;inset:0;display:flex;align-items:center;
+justify-content:center;text-align:center;padding:30px;
+background:radial-gradient(circle at 50% 40%,#55336c,#151527 65%,#080810)}
+.art h1{font-size:35px;color:#ff5478}
+.art p{color:#ddd}
+.caption{position:absolute;bottom:20px;left:14px;right:75px;text-shadow:0 2px 5px #000}
+.caption p{font-size:14px}
+.actions{position:absolute;right:12px;bottom:35px;display:flex;
+flex-direction:column;gap:22px;align-items:center}
+.actions button{border:0;background:#15151caa;color:white;font-size:25px;
+border-radius:50%;width:46px;height:46px}
+.actions small{display:block;font-size:10px}
+nav{position:fixed;bottom:0;height:65px;background:#11111f;width:100%;
+display:flex;justify-content:space-around;align-items:center;z-index:15}
+nav button{background:none;border:0;color:#aaa;font-size:12px}
 nav button.active{color:#ff3158}
-.upload{position:fixed;inset:0;background:#11111d;z-index:20;
-display:none;padding:30px;text-align:center}
-.upload input{margin:20px 0}
+nav span{display:block;font-size:22px;margin-bottom:3px}
+.panel{padding:18px}
+.panel h2{margin-top:8px}
+.field{width:100%;padding:13px;margin:8px 0;background:#1b1b2b;
+border:1px solid #39394b;border-radius:9px;color:white}
+.primary{background:#ff3158;color:white;border:0;border-radius:9px;
+padding:12px 18px;font-weight:bold}
+.secondary{background:#29293b;color:white;border:0;border-radius:9px;padding:11px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.avatar{width:75px;height:75px;border-radius:50%;background:#ff3158;
+display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold}
+.stats{display:flex;justify-content:space-around;text-align:center;margin:24px 0}
+.stats b{font-size:20px;display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px}
+.tile{height:145px;background:linear-gradient(145deg,#45254c,#15152b);
+display:flex;align-items:center;justify-content:center;text-align:center;padding:8px}
+.tile video{width:100%;height:100%;object-fit:cover}
+.overlay{position:fixed;inset:0;background:#000c;z-index:30;
+display:none;align-items:center;justify-content:center;padding:15px}
+.modal{background:#171727;border-radius:15px;padding:20px;width:100%;max-width:430px;
+max-height:85vh;overflow:auto}
+.modal h2{margin-top:0}
+.comment{background:#252538;padding:10px;border-radius:9px;margin:8px 0}
+.small{font-size:12px;color:#aaa}
+#searchResults button{display:block;width:100%;text-align:left;padding:13px;
+margin:6px 0;background:#202034;color:white;border:0;border-radius:8px}
+.empty{text-align:center;color:#aaa;padding:40px 15px}
 </style>
 </head>
 <body>
-<header><b>RAYTOP</b></header>
 
-<div class="feed" id="feed">
- <section class="video">
-  <div class="caption">
-   <b>@RayTopCreator</b>
-   <p>Welcome to RayTop! Connect & Create 🔥</p>
-   <p>#RayTop #Creators</p>
-  </div>
-  <div class="actions">
-   <button onclick="like(this)">♡<small>Like</small></button>
-   <button onclick="alert('Comments coming soon!')">💬<small>Comment</small></button>
-   <button onclick="share()">➤<small>Share</small></button>
-  </div>
- </section>
+<header>
+ <button class="headerbtn" onclick="showPage('profile')">♙</button>
+ <div class="logo">RAYTOP</div>
+ <button class="headerbtn" onclick="showPage('search')">⌕</button>
+</header>
+
+<div class="tabs" id="feedTabs">
+ <button class="active" onclick="setFeed('forYou',this)">For You</button>
+ <button onclick="setFeed('following',this)">Following</button>
 </div>
 
-<div class="upload" id="upload">
- <h2>Upload to RayTop</h2>
- <input type="file" accept="video/*" id="file">
- <br><button onclick="postVideo()">Post Video</button>
- <button onclick="closeUpload()">Close</button>
-</div>
+<main>
+<section class="page active" id="home">
+ <div class="feed" id="feed"></div>
+</section>
+
+<section class="page panel" id="search">
+ <h2>Discover 🔎</h2>
+ <input class="field" id="searchInput" placeholder="Search creators or videos..." oninput="searchItems()">
+ <div id="searchResults"><p class="small">Search RayTop creators and videos.</p></div>
+</section>
+
+<section class="page panel" id="upload">
+ <h2>Create a video ＋</h2>
+ <p class="small">Share your creativity with the RayTop community.</p>
+ <input class="field" type="file" id="videoFile" accept="video/*">
+ <textarea class="field" id="videoCaption" rows="3" placeholder="Write a caption... #RayTop"></textarea>
+ <button class="primary" onclick="publishVideo()">Publish video</button>
+ <p class="small">This demo displays your selected video on this device.</p>
+</section>
+
+<section class="page panel" id="activity">
+ <h2>Notifications ♡</h2>
+ <div id="notifications"><p class="empty">Your notifications will appear here.</p></div>
+</section>
+
+<section class="page panel" id="profile">
+ <h2>My Profile</h2>
+ <div class="row">
+  <div class="avatar" id="avatar">R</div>
+  <div><h3 id="profileName">@RayTopCreator</h3><p class="small">RayTop Creator</p></div>
+ </div>
+ <div class="stats">
+  <div><b id="postCount">0</b><small>Posts</small></div>
+  <div><b id="followerCount">0</b><small>Followers</small></div>
+  <div><b id="followingCount">0</b><small>Following</small></div>
+ </div>
+ <button class="secondary" onclick="editProfile()">Edit profile</button>
+ <h3>My Videos</h3>
+ <div class="grid" id="myVideos"></div>
+</section>
+</main>
 
 <nav>
- <button class="active" onclick="home()">⌂<br>Home</button>
- <button onclick="discover()">⌕<br>Discover</button>
- <button onclick="openUpload()">＋<br>Upload</button>
- <button onclick="alert('Notifications coming soon')">♡<br>Activity</button>
- <button onclick="alert('Profile coming soon')">♙<br>Profile</button>
+ <button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>Home</button>
+ <button data-page="search" onclick="showPage('search')"><span>⌕</span>Discover</button>
+ <button data-page="upload" onclick="showPage('upload')"><span>＋</span>Create</button>
+ <button data-page="activity" onclick="showPage('activity')"><span>♡</span>Activity</button>
+ <button data-page="profile" onclick="showPage('profile')"><span>♙</span>Profile</button>
 </nav>
 
+<div class="overlay" id="commentModal">
+ <div class="modal">
+  <div class="row" style="justify-content:space-between">
+   <h2>Comments</h2>
+   <button class="secondary" onclick="closeComments()">✕</button>
+  </div>
+  <div id="commentList"></div>
+  <input class="field" id="commentInput" placeholder="Write a comment...">
+  <button class="primary" onclick="addComment()">Post comment</button>
+ </div>
+</div>
+
+<div class="overlay" id="editModal">
+ <div class="modal">
+  <h2>Edit profile</h2>
+  <input class="field" id="editName" placeholder="Your username">
+  <button class="primary" onclick="saveProfile()">Save profile</button>
+  <button class="secondary" onclick="closeEdit()">Cancel</button>
+ </div>
+</div>
+
 <script>
-function like(btn){
- btn.innerHTML=btn.innerHTML.includes('♥')?
- '♡<small>Like</small>':'♥<small>Liked</small>';
+let username=localStorage.getItem('rt_name')||'RayTopCreator';
+let following=JSON.parse(localStorage.getItem('rt_following')||'[]');
+let likes=JSON.parse(localStorage.getItem('rt_likes')||'[]');
+let comments=JSON.parse(localStorage.getItem('rt_comments')||'{}');
+let posts=[];
+let currentPost=null;
+let feedMode='forYou';
+
+const samples=[
+{id:'sample1',user:'RayTop Official',caption:'Welcome to RayTop! Connect & Create 🔥 #RayTop',art:'RAYTOP',following:false},
+{id:'sample2',user:'Creator World',caption:'Your creativity belongs here ✨ #Creators',art:'CREATE',following:false},
+{id:'sample3',user:'Music Zone',caption:'Music brings us together 🎵 #Music',art:'MUSIC',following:false}
+];
+
+function allPosts(){return [...posts,...samples]}
+
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.getElementById('feedTabs').style.display=id==='home'?'flex':'none';
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ if(id==='profile')refreshProfile();
+ if(id==='home')renderFeed();
 }
-function share(){
- if(navigator.share){
- navigator.share({title:'RayTop',text:'Watch on RayTop!'});
- }else{alert('Share RayTop with friends!')}
+
+function setFeed(mode,btn){
+ feedMode=mode;
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ renderFeed();
 }
-function openUpload(){
- document.getElementById('upload').style.display='block';
-}
-function closeUpload(){
- document.getElementById('upload').style.display='none';
-}
-function postVideo(){
- const file=document.getElementById('file').files[0];
- if(!file)return alert('Choose a video first');
- const url=URL.createObjectURL(file);
+
+function renderFeed(){
+ const feed=document.getElementById('feed');
+ feed.innerHTML='';
+ let list=allPosts();
+ if(feedMode==='following')list=list.filter(p=>following.includes(p.user));
+ if(!list.length){
+ feed.innerHTML='<div class="empty">No videos here yet. Follow creators or explore For You!</div>';
+ return;
+ }
+ list.forEach(p=>{
  const section=document.createElement('section');
- section.className='video';
- section.innerHTML=`<video src="${url}" controls autoplay loop></video>
- <div class="caption"><b>@You</b><p>My new RayTop video 🔥</p></div>`;
- document.getElementById('feed').appendChild(section);
- closeUpload();
+ section.className='post';
+ let media=p.url?
+ `<video src="${p.url}" controls loop playsinline></video>`:
+ `<div class="art"><div><h1>${escapeHTML(p.art||'RAYTOP')}</h1><p>Connect & Create</p></div></div>`;
+ const liked=likes.includes(p.id);
+ const count=(p.likes||0)+(liked?1:0);
+ section.innerHTML=media+`
+ <div class="caption"><b>@${escapeHTML(p.user)}</b>
+ <p>${escapeHTML(p.caption)}</p></div>
+ <div class="actions">
+ <button onclick="toggleLike('${p.id}')">${liked?'♥':'♡'}<small>${count}</small></button>
+ <button onclick="openComments('${p.id}')">💬<small>${(comments[p.id]||[]).length}</small></button>
+ <button onclick="sharePost('${p.id}')">➤<small>Share</small></button>
+ <button onclick="followUser('${escapeAttr(p.user)}')">${following.includes(p.user)?'✓':'＋'}<small>Follow</small></button>
+ </div>`;
+ feed.appendChild(section);
+ });
 }
-function home(){
- document.getElementById('feed').scrollTo({top:0,behavior:'smooth'});
+
+function toggleLike(id){
+ if(likes.includes(id))likes=likes.filter(x=>x!==id);
+ else likes.push(id);
+ localStorage.setItem('rt_likes',JSON.stringify(likes));
+ renderFeed();
 }
-function discover(){alert('Discover page coming soon!')}
+
+function followUser(user){
+ if(user===username)return alert('This is your profile.');
+ if(following.includes(user))following=following.filter(x=>x!==user);
+ else following.push(user);
+ localStorage.setItem('rt_following',JSON.stringify(following));
+ renderFeed();refreshProfile();
+}
+
+function openComments(id){
+ currentPost=id;
+ document.getElementById('commentModal').style.display='flex';
+ renderComments();
+}
+function closeComments(){document.getElementById('commentModal').style.display='none'}
+function renderComments(){
+ let list=comments[currentPost]||[];
+ document.getElementById('commentList').innerHTML=list.length?
+ list.map(c=>`<div class="comment"><b>@${escapeHTML(c.user)}</b><p>${escapeHTML(c.text)}</p></div>`).join(''):
+ '<p class="small">No comments yet. Be the first!</p>';
+}
+function addComment(){
+ let input=document.getElementById('commentInput');
+ if(!input.value.trim())return;
+ comments[currentPost]=comments[currentPost]||[];
+ comments[currentPost].push({user:username,text:input.value.trim()});
+ localStorage.setItem('rt_comments',JSON.stringify(comments));
+ input.value='';renderComments();renderFeed();
+}
+
+function sharePost(id){
+ let link=location.href+'#'+id;
+ if(navigator.share)navigator.share({title:'RayTop',text:'Watch this on RayTop!',url:link});
+ else if(navigator.clipboard)navigator.clipboard.writeText(link).then(()=>alert('Link copied!'));
+ else alert(link);
+}
+
+function publishVideo(){
+ const file=document.getElementById('videoFile').files[0];
+ if(!file)return alert('Please choose a video first.');
+ if(!file.type.startsWith('video/'))return alert('Choose a video file.');
+ const url=URL.createObjectURL(file);
+ posts.unshift({id:'post'+Date.now(),user:username,caption:document.getElementById('videoCaption').value||'My new video #RayTop',url:url,likes:0});
+ document.getElementById('videoFile').value='';
+ document.getElementById('videoCaption').value='';
+ feedMode='forYou';
+ document.querySelectorAll('.tabs button').forEach((b,i)=>b.classList.toggle('active',i===0));
+ showPage('home');
+ alert('Your video has been added to this demo!');
+}
+
+function searchItems(){
+ const q=document.getElementById('searchInput').value.toLowerCase();
+ const results=allPosts().filter(p=>(p.user+' '+p.caption).toLowerCase().includes(q));
+ document.getElementById('searchResults').innerHTML=results.length?
+ results.map(p=>`<button onclick="showPage('home')">@${escapeHTML(p.user)} — ${escapeHTML(p.caption)}</button>`).join(''):
+ '<p class="empty">No results found.</p>';
+}
+
+function editProfile(){
+ document.getElementById('editName').value=username;
+ document.getElementById('editModal').style.display='flex';
+}
+function closeEdit(){document.getElementById('editModal').style.display='none'}
+function saveProfile(){
+ let n=document.getElementById('editName').value.trim().replace(/^@/,'');
+ if(!n)return alert('Enter a username.');
+ username=n;localStorage.setItem('rt_name',username);
+ closeEdit();refreshProfile();
+}
+function refreshProfile(){
+ document.getElementById('profileName').textContent='@'+username;
+ document.getElementById('avatar').textContent=username.charAt(0).toUpperCase();
+ document.getElementById('postCount').textContent=posts.filter(p=>p.user===username).length;
+ document.getElementById('followingCount').textContent=following.length;
+ document.getElementById('followerCount').textContent='0';
+ document.getElementById('myVideos').innerHTML=posts.filter(p=>p.user===username).map(p=>
+ `<div class="tile">${escapeHTML(p.caption)}</div>`).join('')||'<p class="small">Your videos will appear here.</p>';
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s){return String(s).replace(/['\\]/g,'')}
+renderFeed();
+refreshProfile();
 </script>
 </body>
 </html>
