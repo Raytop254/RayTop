@@ -1,0 +1,406 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090914">
+<title>RayTop - Connect & Create</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090914;color:white;font-family:Arial,sans-serif}
+header{height:65px;background:#151523;border-bottom:1px solid #29293a;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;z-index:5}
+.logo{font-size:27px;font-weight:bold;color:#ff3158}
+button{border:0;border-radius:10px;padding:13px 17px;background:#ff3158;color:white;font-weight:bold;font-size:15px;cursor:pointer}
+input,textarea{width:100%;padding:15px;margin:7px 0;background:#090914;border:1px solid #39394b;border-radius:12px;color:white;font-size:16px}
+textarea{min-height:85px;resize:vertical}
+.auth{max-width:550px;margin:55px auto;padding:25px;background:#171726;border:1px solid #29293a;border-radius:20px}
+.auth h1{text-align:center;color:#ff3158;font-size:45px;margin:0 0 15px}
+.auth h2{text-align:center;font-size:32px}
+.auth p{text-align:center;color:#aaa}
+.auth button{width:100%;margin-top:8px}
+.secondary{background:#29293b}
+.hidden{display:none!important}
+#message{color:#ff86a0;text-align:center;min-height:22px}
+nav{display:flex;justify-content:space-around;background:#151523;padding:12px;position:sticky;top:65px;z-index:4}
+nav button{background:transparent;padding:9px;color:#ddd}
+nav button.active{color:#ff3158}
+main{max-width:650px;margin:auto;padding:15px}
+.post{background:#171726;border:1px solid #29293a;border-radius:15px;margin:15px 0;overflow:hidden}
+.post video{width:100%;max-height:70vh;background:#000}
+.post-content{padding:15px}
+.post-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.post-actions button{background:#29293b}
+.post-actions button.liked{background:#ff3158}
+.small{color:#aaa;font-size:13px}
+#uploadBox,#profileBox{background:#171726;padding:18px;border-radius:15px;margin-top:15px}
+#videoFile{padding:10px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">RayTop</div>
+<button id="logoutBtn" class="hidden" onclick="logout()">Log out</button>
+</header>
+
+<section id="authScreen" class="auth">
+<h1>RayTop</h1>
+<h2>Connect & Create</h2>
+<p>Join creators around the world.</p>
+
+<div id="signupFields">
+<input id="fullName" placeholder="Full name">
+<input id="username" placeholder="Username">
+</div>
+
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="createAccount()">Create account</button>
+<button class="secondary" onclick="login()">Log in</button>
+<p id="message"></p>
+</section>
+
+<section id="appScreen" class="hidden">
+<nav>
+<button class="active" onclick="showTab('feed',this)">Home</button>
+<button onclick="showTab('discover',this)">Discover</button>
+<button onclick="showTab('upload',this)">＋ Upload</button>
+<button onclick="showTab('profile',this)">Profile</button>
+</nav>
+
+<main>
+<section id="feedTab">
+<h2>For You</h2>
+<div id="feed"></div>
+</section>
+
+<section id="discoverTab" class="hidden">
+<h2>Discover creators</h2>
+<p>Discover videos and creators on RayTop.</p>
+<div id="discoverFeed"></div>
+</section>
+
+<section id="uploadTab" class="hidden">
+<h2>Create a post</h2>
+<div id="uploadBox">
+<input id="videoFile" type="file" accept="video/*">
+<textarea id="caption" placeholder="Write a caption..."></textarea>
+<button onclick="uploadVideo()">Publish video</button>
+<p id="uploadMessage"></p>
+</div>
+</section>
+
+<section id="profileTab" class="hidden">
+<h2>My profile</h2>
+<div id="profileBox">
+<h3 id="profileName">Creator</h3>
+<p id="profileUsername" class="small"></p>
+<p id="profileEmail" class="small"></p>
+</div>
+<h3>My videos</h3>
+<div id="myPosts"></div>
+</section>
+</main>
+</section>
+
+<script>
+const SUPABASE_URL = "https://bavhladheuguygjuaolh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_bYZ-xpR4yijR0zVMl5-d2w_Un1PaTK5";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser = null;
+
+function message(text){
+ document.getElementById("message").textContent = text;
+}
+
+async function createAccount(){
+ const fullName = document.getElementById("fullName").value.trim();
+ const username = document.getElementById("username").value.trim();
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ if(!fullName || !username || !email || !password){
+  message("Fill in all signup details.");
+  return;
+ }
+ if(password.length < 6){
+  message("Password must have at least 6 characters.");
+  return;
+ }
+
+ message("Creating your account...");
+
+ try{
+  const {data,error} = await db.auth.signUp({
+   email,
+   password,
+   options:{
+    data:{
+     full_name:fullName,
+     username:username
+    }
+   }
+  });
+
+  if(error) throw error;
+
+  if(data.user && data.session){
+   currentUser = data.user;
+   await saveProfile(fullName,username);
+   await openApp();
+  }else{
+   message("Account created! Check your email to confirm, then log in.");
+  }
+ }catch(error){
+  message(error.message);
+ }
+}
+
+async function login(){
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ if(!email || !password){
+  message("Enter your email and password.");
+  return;
+ }
+
+ message("Logging in...");
+ try{
+  const {data,error} = await db.auth.signInWithPassword({email,password});
+  if(error) throw error;
+  currentUser = data.user;
+  await openApp();
+ }catch(error){
+  message(error.message);
+ }
+}
+
+async function saveProfile(fullName,username){
+ const {error} = await db.from("profiles").upsert({
+  id:currentUser.id,
+  full_name:fullName,
+  username:username
+ });
+ if(error) console.log("Profile save:",error.message);
+}
+
+async function openApp(){
+ document.getElementById("authScreen").classList.add("hidden");
+ document.getElementById("appScreen").classList.remove("hidden");
+ document.getElementById("logoutBtn").classList.remove("hidden");
+ await loadProfile();
+ await loadFeed();
+}
+
+async function loadProfile(){
+ const {data} = await db.from("profiles")
+  .select("*").eq("id",currentUser.id).maybeSingle();
+
+ document.getElementById("profileName").textContent =
+  data?.full_name || currentUser.user_metadata?.full_name || "RayTop Creator";
+ document.getElementById("profileUsername").textContent =
+  data?.username ? "@"+data.username : "";
+ document.getElementById("profileEmail").textContent = currentUser.email;
+}
+
+function showTab(tab,button){
+ ["feed","discover","upload","profile"].forEach(name=>{
+  document.getElementById(name+"Tab").classList.add("hidden");
+ });
+ document.getElementById(tab+"Tab").classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+
+ if(tab==="profile") loadMyPosts();
+ if(tab==="discover") loadFeed("discoverFeed");
+}
+
+async function loadFeed(target="feed"){
+ const container = document.getElementById(target);
+ container.innerHTML = "<p>Loading videos...</p>";
+
+ const {data,error} = await db.from("posts")
+  .select("*").order("created_at",{ascending:false}).limit(30);
+
+ if(error){
+  container.innerHTML = "<p>Could not load videos: "+error.message+"</p>";
+  return;
+ }
+ if(!data || data.length===0){
+  container.innerHTML = "<p>No videos yet. Be the first to upload!</p>";
+  return;
+ }
+
+ container.innerHTML = "";
+ data.forEach(post=>{
+  const card = document.createElement("div");
+  card.className = "post";
+
+  const video = document.createElement("video");
+  video.src = post.video_url;
+  video.controls = true;
+  video.playsInline = true;
+  video.loop = true;
+
+  const content = document.createElement("div");
+  content.className = "post-content";
+
+  const caption = document.createElement("p");
+  caption.textContent = post.caption || "";
+
+  const actions = document.createElement("div");
+  actions.className = "post-actions";
+
+  const like = document.createElement("button");
+  like.textContent = "♥ Like";
+  like.onclick = ()=>likePost(post.id,like);
+
+  const comment = document.createElement("button");
+  comment.textContent = "Comment";
+  comment.onclick = ()=>commentPost(post.id);
+
+  actions.append(like,comment);
+  content.append(caption,actions);
+  card.append(video,content);
+  container.append(card);
+ });
+}
+
+async function uploadVideo(){
+ const file = document.getElementById("videoFile").files[0];
+ const caption = document.getElementById("caption").value.trim();
+ const status = document.getElementById("uploadMessage");
+
+ if(!file){
+  status.textContent = "Choose a video first.";
+  return;
+ }
+ if(!currentUser){
+  status.textContent = "Please log in first.";
+  return;
+ }
+
+ status.textContent = "Uploading video...";
+
+ try{
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path = currentUser.id+"/"+Date.now()+"_"+safeName;
+
+  const {error:uploadError} = await db.storage
+   .from("raytop-media").upload(path,file,{upsert:false});
+
+  if(uploadError) throw uploadError;
+
+  const {data:urlData} = db.storage
+   .from("raytop-media").getPublicUrl(path);
+
+  const {error:postError} = await db.from("posts").insert({
+   user_id:currentUser.id,
+   video_url:urlData.publicUrl,
+   caption:caption
+  });
+
+  if(postError) throw postError;
+
+  status.textContent = "Video published!";
+  document.getElementById("videoFile").value = "";
+  document.getElementById("caption").value = "";
+  await loadFeed();
+ }catch(error){
+  status.textContent = error.message;
+ }
+}
+
+async function likePost(postId,button){
+ try{
+  const {error} = await db.from("likes").insert({
+   post_id:postId,
+   user_id:currentUser.id
+  });
+  if(error) throw error;
+  button.classList.add("liked");
+  button.textContent = "♥ Liked";
+ }catch(error){
+  alert(error.message);
+ }
+}
+
+async function commentPost(postId){
+ const text = prompt("Write your comment:");
+ if(!text || !text.trim()) return;
+
+ const {error} = await db.from("comments").insert({
+  post_id:postId,
+  user_id:currentUser.id,
+  content:text.trim()
+ });
+
+ if(error) alert(error.message);
+ else alert("Comment posted!");
+}
+
+async function loadMyPosts(){
+ const container = document.getElementById("myPosts");
+ container.innerHTML = "<p>Loading...</p>";
+
+ const {data,error} = await db.from("posts")
+  .select("*").eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  container.textContent = error.message;
+  return;
+ }
+ container.innerHTML = "";
+
+ if(!data || data.length===0){
+  container.textContent = "You have not uploaded any videos yet.";
+  return;
+ }
+
+ data.forEach(post=>{
+  const card = document.createElement("div");
+  card.className = "post";
+  const video = document.createElement("video");
+  video.src = post.video_url;
+  video.controls = true;
+  video.playsInline = true;
+  const caption = document.createElement("p");
+  caption.className = "post-content";
+  caption.textContent = post.caption || "";
+  card.append(video,caption);
+  container.append(card);
+ });
+}
+
+async function logout(){
+ await db.auth.signOut();
+ currentUser = null;
+ document.getElementById("appScreen").classList.add("hidden");
+ document.getElementById("authScreen").classList.remove("hidden");
+ document.getElementById("logoutBtn").classList.add("hidden");
+}
+
+async function start(){
+ const {data} = await db.auth.getSession();
+ if(data.session){
+  currentUser = data.session.user;
+  await openApp();
+ }
+}
+
+db.auth.onAuthStateChange((_event,session)=>{
+ if(session){
+  currentUser = session.user;
+ }
+});
+
+start();
+</script>
+</body>
+</html>
