@@ -1,4 +1,5 @@
-name: RayTop Android Build
+
+name: Build RayTop APK
 
 on:
   workflow_dispatch:
@@ -11,10 +12,20 @@ jobs:
       - name: Checkout RayTop
         uses: actions/checkout@v4
 
+      - name: Check project files
+        run: |
+          ls -la
+          test -f package.json
+          test -f app.json
+          test -f eas.json
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - name: Install dependencies
+        run: npm install
 
       - name: Setup Expo
         uses: expo/expo-github-action@v8
@@ -22,8 +33,6 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
 
-      - name: Install dependencies
-        run: npm install
-
       - name: Build RayTop APK
-        run: eas build --platform android --profile preview --non-interactive
+        run: npx eas-cli build --platform android --profile preview --non-interactive
+        
