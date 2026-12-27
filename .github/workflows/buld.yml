@@ -4,44 +4,52 @@ name: Build RayTop Android APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout RayTop
         uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
       - name: Install dependencies
         run: npm install
 
-      - name: Setup EAS
-        run: npm install -g eas-cli
+      - name: Check Expo configuration
+        run: npx expo config --type public
 
-      - name: Link EAS Project
-        run: eas init --account raytop_app --non-interactive
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --clean --no-install --non-interactive --skip-dependency-update react-native,react
         env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_NO_TELEMETRY: 1
 
       - name: Build RayTop APK
-        run: eas build --platform android --profile preview --non-interactive --wait
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-
-      - name: Download APK
         run: |
-          URL=$(eas build:list --platform android --status finished --limit 1 --json --non-interactive | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s)[0].artifacts.buildUrl))")
-          curl -L "$URL" -o RayTop.apk
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
 
-      - name: Upload APK Artifact
+      - name: Upload RayTop APK
         uses: actions/upload-artifact@v4
         with:
           name: RayTop-Android-APK
-          path: RayTop.apk
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
           retention-days: 7
+          
           
