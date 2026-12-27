@@ -14,7 +14,7 @@ const SUPABASE_KEY = 'sb_publishable_bYZ-xpR4yijR0zVMl5-d2w_Un1PaTK5';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const VIDEO_BUCKET = 'raytop vedios';
+const VIDEO_BUCKET = 'Raytop vedios';
 
 function FeedVideo({ item }) {
   const player = useVideoPlayer(item.video_url, player => {
